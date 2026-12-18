@@ -18,10 +18,10 @@ vec3 l(vec3 c){return pow(c,vec3(2.2));}float h(vec2 p){vec3 q=fract(vec3(p.xyx)
 const float B[16]=float[16](0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.);
 void main(){vec2 u=v.xy,f=vec2(u.x,1.-u.y);vec4 s=texture(scr,f);vec3 a=l(texture(g0,u).rgb),b=l(texture(g1,u).rgb),c=l(texture(g2,u).rgb),d=l(texture(g3,u).rgb),e=l(texture(g4,u).rgb);
 vec3 g=a.r*C[0]+a.g*C[1]+a.b*C[2]+b.r*C[3]+b.g*C[4]+b.b*C[5]+c.r*C[6]+c.g*C[7]+c.b*C[8]+d.r*C[9]+d.g*C[10]+d.b*C[11]+e.r*C[12]+e.g*C[13]+e.b*C[14];
-vec3 r=l(texture(base,u).rgb)*K.x+g*K.y*texture(det,u).r*3.;r=mix(r,l(s.rgb)*1.25,s.a)+l(texture(blm,f).rgb)*.16;r=1.-exp(-r*1.35);r=pow(r,vec3(1./2.2));r=mix(r,texture(lamp,u).rgb,Lt);
+vec3 r=l(texture(base,u).rgb)*K.x+g*K.y*texture(det,u).r*3.;r=mix(r,l(s.rgb)*1.25,s.a)+l(texture(blm,f).rgb)*.08;r=1.-exp(-r*1.35);r=pow(r,vec3(1./2.2));r=mix(r,texture(lamp,u).rgb,Lt);
 vec2 z=floor(gl_FragCoord.xy);r+=(h(z+T*61.)-.5)*.05*(1.-.6*s.a*(1.-Lt));ivec2 k=ivec2(z)&3;o=vec4(floor(clamp(r,0.,1.)*31.+B[k.y*4+k.x]/16.-.47+.5)/31.,1);}`;
 const img=u=>new Promise((k,x)=>{const i=new Image;i.onload=()=>k(i);i.onerror=x;i.src=u});
-export async function wall(canvas,video,{tall=innerWidth<=700,px=tall?540:960,set='',mode=0,gain=[1.05,.95],rect=null,cycle=!set&&!rect,allOn=cycle}={}){
+export async function wall(canvas,video,{tall=innerWidth<=700,px=tall?540:960,set='',mode=0,gain=[1.05,.22],rect=null,cycle=!set&&!rect,allOn=cycle}={}){
  const k=tall?'tall':'wide',gl=canvas.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance',preserveDrawingBuffer:!!globalThis.SHOT});if(!gl)throw Error('no webgl2');
  const[tv,map,base,...gs]=await Promise.all([...[set?`img/r/${set}-${k}.json`:`img/tvs-${k}.json`,'img/tvs.json'].map(u=>fetch(u).then(r=>r.json())),img(set?`img/r/${set}-${k}.webp`:`img/base-${k}.webp`),...[0,1,2,3,4].map(i=>img(set?`img/r/${set}-${k}-${i}.webp`:`img/glow-${k}-${i}.webp`)),null,img(`img/det-${k}.webp`)]);const detI=gs.pop(),lampI=gs.pop(),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let lampOn=0,lampT=0;
  const prog=fs=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,fs]]){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));gl.attachShader(p,o)}gl.bindAttribLocation(p,0,'p');gl.bindAttribLocation(p,1,'t');gl.bindAttribLocation(p,2,'a');gl.linkProgram(p);return p};
