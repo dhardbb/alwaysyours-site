@@ -1,9 +1,10 @@
-export const phone=innerWidth<=700,$=s=>document.querySelector(s),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// Q: the site's version stamp (window.V, written into each page by build.py), added to every file a script fetches so a phone never pairs a new page with an old cached picture.
+export const Q=self.V?'?v='+self.V:'',phone=innerWidth<=700,$=s=>document.querySelector(s),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 export const NAMES=['Classic','Console Scope','Acid Scope','Smoke Warp','Light Synth','Hyperlight','Media Deck','Effect Stack','Diamond Box','Orbitals','Twin Cubes','Wire Tunnel','Deep End','Ink Press','Polygon Coast'];
 // A shared video of all fifteen styles. When the phone won't play it (iPhones in Low Power Mode hold every video back until a tap, and
 // reduced motion asks us not to), the screens show one still frame of the same video instead (img/<name>-still.webp), and the first tap
 // anywhere starts the pictures. Draw from pic(v), check ready(v), measure with dims(v): they answer for whichever is showing.
-export function video(src='img/wall-tiny.mp4'){const v=document.createElement('video');v.id='v';v.className='vid';v.muted=v.loop=v.playsInline=true;v.src=src;v.setAttribute('aria-hidden','true');document.body.append(v);v.still=null;
+export function video(src='img/wall-tiny.mp4'+Q){const v=document.createElement('video');v.id='v';v.className='vid';v.muted=v.loop=v.playsInline=true;v.src=src;v.setAttribute('aria-hidden','true');document.body.append(v);v.still=null;
  const hold=()=>{if(v.still||!v.paused&&v.readyState>=2)return;const i=new Image();i.src=src.replace('.mp4','-still.webp');v.still=i;v.dispatchEvent(new Event('held'))};
  v.addEventListener('playing',()=>{v.still=null});
  if(still)hold();else{v.play().catch(hold);setTimeout(()=>{if(v.paused)hold()},2500);const go=()=>{if(v.still)v.play().catch(()=>{})};addEventListener('touchend',go,{passive:true});addEventListener('click',go)}

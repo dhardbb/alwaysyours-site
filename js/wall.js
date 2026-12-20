@@ -1,4 +1,4 @@
-import {pic,ready} from './d.js';
+import {pic,ready,Q as QV} from './d.js';
 // Live TV wall. One synced video holds a different Phosphene preset for every television (img/tvs.json says where
 // each one sits). The sets are split into fifteen light groups; the colour of the screens in a group, nearest ones
 // counting most, drives that group's pre-rendered light layer, so the floor and walls pick up what is playing.
@@ -24,7 +24,7 @@ vec2 z=floor(gl_FragCoord.xy);r+=(h(z+T*61.)-.5)*.05*s.a*(1.-Lt);float n=h(z*1.6
 const img=u=>new Promise((k,x)=>{const i=new Image;i.onload=()=>k(i);i.onerror=x;i.src=u});
 export async function wall(canvas,video,{tall=innerWidth<=700,px=tall?540:960,set='',mode=0,gain=[1.05,.22],rect=null,cycle=!set&&!rect,allOn=cycle}={}){
  const k=tall?'tall':'wide',gl=canvas.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance',preserveDrawingBuffer:!!globalThis.SHOT});if(!gl)throw Error('no webgl2');
- const[tv,map,base,...gs]=await Promise.all([...[set?`img/r/${set}-${k}.json`:`img/tvs-${k}.json`,'img/tvs.json'].map(u=>fetch(u).then(r=>r.json())),img(set?`img/r/${set}-${k}.webp`:`img/base-${k}.webp`),...[0,1,2,3,4].map(i=>img(set?`img/r/${set}-${k}-${i}.webp`:`img/glow-${k}-${i}.webp`)),null,img(`img/det-${k}.webp`)]);const detI=gs.pop(),lampI=gs.pop(),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let lampOn=0,lampT=0;
+ const[tv,map,base,...gs]=await Promise.all([...[set?`img/r/${set}-${k}.json${QV}`:`img/tvs-${k}.json${QV}`,`img/tvs.json${QV}`].map(u=>fetch(u).then(r=>r.json())),img(set?`img/r/${set}-${k}.webp${QV}`:`img/base-${k}.webp${QV}`),...[0,1,2,3,4].map(i=>img(set?`img/r/${set}-${k}-${i}.webp${QV}`:`img/glow-${k}-${i}.webp${QV}`)),null,img(`img/det-${k}.webp${QV}`)]);const detI=gs.pop(),lampI=gs.pop(),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let lampOn=0,lampT=0;
  const prog=fs=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,fs]]){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));gl.attachShader(p,o)}gl.bindAttribLocation(p,0,'p');gl.bindAttribLocation(p,1,'t');gl.bindAttribLocation(p,2,'a');gl.linkProgram(p);return p};
  const P=[FS_TV,FS_BLUR,FS_OUT].map(prog),U=(p,n)=>gl.getUniformLocation(p,n);
  const tex=src=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);if(src)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);return t};
