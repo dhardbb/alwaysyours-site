@@ -1,3 +1,4 @@
+import {pic,ready} from './d.js';
 // Live TV wall. One synced video holds a different Phosphene preset for every television (img/tvs.json says where
 // each one sits). The sets are split into fifteen light groups; the colour of the screens in a group, nearest ones
 // counting most, drives that group's pre-rendered light layer, so the floor and walls pick up what is playing.
@@ -37,9 +38,9 @@ export async function wall(canvas,video,{tall=innerWidth<=700,px=tall?540:960,se
  const size=()=>{const w=px;if(w===W||!w)return;W=w;H=Math.round(w*ratio);canvas.width=W;canvas.height=H;ms=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,ms);const r=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,r);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,Math.min(4,gl.getParameter(gl.MAX_SAMPLES)),gl.RGBA8,W,H);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,r);tS=target(W,H);small=[target(W>>3,H>>3),target(W>>3,H>>3)]};
  const c2=document.createElement('canvas');c2.width=168;c2.height=102;const x2=c2.getContext('2d',{willReadFrequently:true}),C=new Float32Array(45);let n=0;
  const bind=(p,m)=>Object.entries(m).forEach(([name,t],i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(U(p,name),i)});
- function draw(){if(video.readyState<2)return false;size();
-  x2.drawImage(video,0,0,168,102);const d=x2.getImageData(0,0,168,102).data,G=new Float32Array(45);tick();for(const t of lit){if(!t.w)continue;for(const[R4,wt]of t.m?[[t.A,1-t.m],[t.B,t.m]]:[[t.A,1]]){const[rx,ry,rw,rh]=R4,x0=Math.ceil(rx*168),x1=Math.max(x0+1,Math.floor((rx+rw)*168)),y0=Math.ceil(ry*102),y1=Math.max(y0+1,Math.floor((ry+rh)*102)),q=wt*t.w/sum[t.s]/((x1-x0)*(y1-y0));for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const i=(y*168+x)*4;for(let k=0;k<3;k++)G[t.s*3+k]+=Math.pow(d[i+k]/255,2.2)*q}}}for(let i=0;i<45;i++)C[i]+=(G[i]-C[i])*(n?.6:1)
-  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tV);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,video);
+ function draw(){if(!ready(video))return false;size();
+  x2.drawImage(pic(video),0,0,168,102);const d=x2.getImageData(0,0,168,102).data,G=new Float32Array(45);tick();for(const t of lit){if(!t.w)continue;for(const[R4,wt]of t.m?[[t.A,1-t.m],[t.B,t.m]]:[[t.A,1]]){const[rx,ry,rw,rh]=R4,x0=Math.ceil(rx*168),x1=Math.max(x0+1,Math.floor((rx+rw)*168)),y0=Math.ceil(ry*102),y1=Math.max(y0+1,Math.floor((ry+rh)*102)),q=wt*t.w/sum[t.s]/((x1-x0)*(y1-y0));for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const i=(y*168+x)*4;for(let k=0;k<3;k++)G[t.s*3+k]+=Math.pow(d[i+k]/255,2.2)*q}}}for(let i=0;i<45;i++)C[i]+=(G[i]-C[i])*(n?.6:1)
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tV);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,pic(video));
   gl.disable(gl.BLEND);gl.bindFramebuffer(gl.FRAMEBUFFER,ms);gl.viewport(0,0,W,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.useProgram(P[0]);bind(P[0],{vid:tV});gl.uniform1i(U(P[0],'D'),7);gl.uniform3f(U(P[0],'M'),mode,performance.now()/1000,0);gl.bindVertexArray(A);gl.drawArrays(gl.TRIANGLES,0,V.length/9);
   gl.bindFramebuffer(gl.READ_FRAMEBUFFER,ms);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,tS.f);gl.blitFramebuffer(0,0,W,H,0,0,W,H,gl.COLOR_BUFFER_BIT,gl.NEAREST);
   gl.bindVertexArray(Q);gl.useProgram(P[1]);gl.viewport(0,0,W>>3,H>>3);for(const[src,dst,dx,dy]of[[tS.t,small[0],.0047,0],[small[0].t,small[1],0,.0047*W/H]]){gl.bindFramebuffer(gl.FRAMEBUFFER,dst.f);bind(P[1],{a:src});gl.uniform2f(U(P[1],'d'),dx,dy);gl.drawArrays(gl.TRIANGLES,0,6)}

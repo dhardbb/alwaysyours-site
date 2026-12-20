@@ -1,5 +1,5 @@
 // Shared by every page: the looping Phosphene video, and the things drawn from it.
-import {$,phone,video,cell,run,fit,still,NAMES} from './d.js';export {$,phone,video,cell,run,fit,still,NAMES};
+import {$,phone,video,cell,run,fit,still,NAMES,pic,ready,dims} from './d.js';export {$,phone,video,cell,run,fit,still,NAMES,pic,ready,dims};
 export const L=[],on=e=>{const j={v:false};new IntersectionObserver(q=>j.v=q[0].isIntersecting).observe(e);return j},add=(e,f)=>{const j=on(e);run(t=>j.v&&f(t));L.push(f)};
 window.ONCE=()=>{window.ALL=1;L.forEach(f=>f(1));window.ALL=0};
 // A rendered room with a television in it: draws the screen, tints the room with its colour, rains, and keeps the grain moving.
